@@ -46,7 +46,11 @@ export default async function handler(req, res) {
       whatsapp_buyer,
       total_pay: totalPay
     }]);
-
+const sisaStok = (prod.stock || 1) - 1;
+await supabase.from('products').update({
+  stock: sisaStok,
+  is_active: sisaStok > 0
+}).eq('code', code);
     const qrDataUrl = await generateDynamicQRIS(totalPay);
     return res.status(200).json({ invoiceId, productName: prod.name, totalPay, qrDataUrl });
   }
