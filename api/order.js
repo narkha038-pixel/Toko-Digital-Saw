@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     const { data: prod } = await supabase.from('products').select('*').eq('code', code).single();
     if (!prod) return res.status(404).json({ error: 'Produk tidak ditemukan' });
 
-    const uniqueCode = Math.floor(101 + Math.random() * 899);
+    const uniqueCode = 0;
     const totalPay = prod.price + uniqueCode;
     const invoiceId = 'INV-' + Date.now().toString().slice(-6);
 
