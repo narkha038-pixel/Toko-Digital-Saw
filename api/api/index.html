@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toko Digital Otomatis 24 Jam</title>
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-4">
+  <div class="max-w-md mx-auto bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
+    <h1 class="text-2xl font-bold text-cyan-400">Toko Digital 24 Jam</h1>
+    <p class="text-slate-400 text-sm mb-6">Proses Otomatis • QRIS 0% Biaya Admin</p>
+
+    <div id="form-order" class="space-y-4">
+      <div>
+        <label class="block text-sm mb-1">1. Pilih Produk</label>
+        <select id="product" class="w-full p-3 rounded-lg bg-slate-700 border border-slate-600"></select>
+      </div>
+      <div>
+        <label class="block text-sm mb-1">2. Nomor Tujuan / ID Game</label>
+        <input id="target" type="text" placeholder="Contoh: 08123456789" class="w-full p-3 rounded-lg bg-slate-700 border border-slate-600">
+      </div>
+      <div>
+        <label class="block text-sm mb-1">3. Nomor WhatsApp Anda (Untuk Bukti)</label>
+        <input id="wa" type="text" placeholder="Contoh: 08123456789" class="w-full p-3 rounded-lg bg-slate-700 border border-slate-600">
+      </div>
+      <button onclick="buatPesanan()" class="w-full bg-cyan-500 hover:bg-cyan-600 text-slate-900 font-bold py-3 rounded-lg transition">
+        Beli Sekarang (0% Fee)
+      </button>
+    </div>
+
+    <div id="invoice-box" class="hidden text-center space-y-3 mt-4">
+      <p class="text-sm text-amber-400 font-semibold">Scan QRIS di Bawah Ini (Nominal Otomatis)</p>
+      <img id="qr-img" class="mx-auto w-56 h-56 rounded-xl bg-white p-2" />
+      <div class="bg-slate-700 p-3 rounded-lg text-sm">
+        <p>Invoice: <strong id="inv-id"></strong></p>
+        <p>Total Bayar: <strong id="inv-total" class="text-cyan-400 text-lg"></strong></p>
+      </div>
+      <button onclick="location.reload()" class="text-xs text-slate-400 underline">Buat Pesanan Baru</button>
+    </div>
+  </div>
+
+  <script>
+    async function loadProducts() {
+      const res = await fetch('/api/order');
+      const items = await res.json();
+      const select = document.getElementById('product');
+      items.forEach(p => {
+        select.innerHTML += `<option value="${p.code}">${p.name} - Rp${p.price.toLocaleString('id-ID')}</option>`;
+      });
+    }
+
+    async function buatPesanan() {
+      const code = document.getElementById('product').value;
+      const target_id = document.getElementById('target').value;
+      const whatsapp_buyer = document.getElementById('wa').value;
+      if (!target_id || !whatsapp_buyer) return alert('Lengkapi nomor tujuan dan WhatsApp!');
+
+      const res = await fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, target_id, whatsapp_buyer })
+      });
+      const data = await res.json();
+
+      document.getElementById('form-order').classList.add('hidden');
+      document.getElementById('invoice-box').classList.remove('hidden');
+      document.getElementById('qr-img').src = data.qrDataUrl;
+      document.getElementById('inv-id').innerText = data.invoiceId;
+      document.getElementById('inv-total').innerText = 'Rp' + data.totalPay.toLocaleString('id-ID');
+    }
+    loadProducts();
+  </script>
+</body>
+</html>
