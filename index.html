@@ -3,73 +3,191 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Toko Digital Otomatis 24 Jam</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Toko Digital Saw • Otomatis 24 Jam</title>
+  <script src="https://tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    @import url('https://googleapis.com');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
 </head>
-<body class="bg-slate-900 text-white min-h-screen p-4">
-  <div class="max-w-md mx-auto bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
-    <h1 class="text-2xl font-bold text-cyan-400">Toko Digital 24 Jam</h1>
-    <p class="text-slate-400 text-sm mb-6">Proses Otomatis • QRIS 0% Biaya Admin</p>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-20">
 
-    <div id="form-order" class="space-y-4">
-      <div>
-        <label class="block text-sm mb-1">1. Pilih Produk</label>
-        <select id="product" class="w-full p-3 rounded-lg bg-slate-700 border border-slate-600"></select>
+  <!-- Header Toko -->
+  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-lg shadow-cyan-500/20">
+          TS
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-bold text-base sm:text-lg text-white leading-tight">Toko Digital Saw</h1>
+            <i class="fa-solid fa-circle-check text-cyan-400 text-xs"></i>
+          </div>
+          <p class="text-[11px] text-emerald-400 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online 24 Jam • Otomatis
+          </p>
+        </div>
       </div>
-      <div>
-        <label class="block text-sm mb-1">2. Nomor Tujuan / ID Game</label>
-        <input id="target" type="text" placeholder="Contoh: 08123456789" class="w-full p-3 rounded-lg bg-slate-700 border border-slate-600">
+
+      <a href="https://wa.me" target="_blank" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+        <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i>
+        <span>Bantuan</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- Banner Promo -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-700 p-5 shadow-xl">
+      <div class="relative z-10 max-w-md">
+        <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2">
+          ⚡ Pengiriman Instan Detik Ini
+        </span>
+        <h2 class="text-lg sm:text-xl font-extrabold text-white leading-snug">
+          Top Up, Pulsa & Produk Digital Otomatis 24 Jam
+        </h2>
+        <p class="text-xs text-cyan-100 mt-1">
+          Bayar pakai QRIS semua e-wallet & m-banking tanpa biaya admin.
+        </p>
       </div>
-      <div>
-        <label class="block text-sm mb-1">3. Nomor WhatsApp Anda (Untuk Bukti)</label>
-        <input id="wa" type="text" placeholder="Contoh: 08123456789" class="w-full p-3 rounded-lg bg-slate-700 border border-slate-600">
-      </div>
-      <button onclick="buatPesanan()" class="w-full bg-cyan-500 hover:bg-cyan-600 text-slate-900 font-bold py-3 rounded-lg transition">
-        Beli Sekarang (0% Fee)
-      </button>
+      <i class="fa-solid fa-bolt text-white/10 text-8xl absolute -right-3 -bottom-4 rotate-12"></i>
     </div>
 
-    <div id="invoice-box" class="hidden text-center space-y-3 mt-4">
-      <p class="text-sm text-amber-400 font-semibold">Scan QRIS di Bawah Ini (Nominal Otomatis)</p>
-      <img id="qr-img" class="mx-auto w-56 h-56 rounded-xl bg-white p-2" />
-      <div class="bg-slate-700 p-3 rounded-lg text-sm">
-        <p>Invoice: <strong id="inv-id"></strong></p>
-        <p>Total Bayar: <strong id="inv-total" class="text-cyan-400 text-lg"></strong></p>
+    <!-- Bilah Pencarian -->
+    <div class="relative">
+      <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+      <input 
+        id="search-input" 
+        type="text" 
+        oninput="filterProducts()" 
+        placeholder="Cari produk (misal: Pulsa, Dana, ML, Netflix)..." 
+        class="w-full bg-slate-900 border border-slate-800 focus:border-cyan-500 focus:outline-none rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 transition"
+      >
+    </div>
+
+    <!-- Judul Katalog -->
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+        <i class="fa-solid fa-fire text-amber-400"></i> Katalog Produk
+      </h3>
+      <span id="product-count" class="text-xs text-slate-400">Memuat produk...</span>
+    </div>
+
+    <!-- Grid Kartu Produk -->
+    <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+  </main>
+
+  <!-- Modal Checkout & Pembayaran QRIS -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h4 id="modal-title" class="font-bold text-base text-white">Detail Pemesanan</h4>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <button onclick="location.reload()" class="text-xs text-slate-400 underline">Buat Pesanan Baru</button>
+
+      <!-- Tahap 1: Form Input -->
+      <div id="step-form" class="space-y-4 pt-4">
+        <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3.5 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-cyan-400 font-semibold uppercase">Produk Dipilih</span>
+            <p id="selected-name" class="font-bold text-sm text-white mt-0.5">-</p>
+          </div>
+          <p id="selected-price" class="font-extrabold text-base text-cyan-400">Rp0</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">1. Nomor Tujuan / ID Game / Email</label>
+          <input id="target" type="text" placeholder="Contoh: 08123456789" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 focus:border-cyan-500 focus:outline-none text-sm text-white">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">2. Nomor WhatsApp Aktif (Untuk Bukti)</label>
+          <input id="wa" type="text" placeholder="Contoh: 08123456789" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 focus:border-cyan-500 focus:outline-none text-sm text-white">
+        </div>
+
+        <div class="bg-slate-800/50 rounded-xl p-3 flex items-center justify-between border border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <div class="bg-white text-slate-900 font-black text-[10px] px-2 py-1 rounded">QRIS</div>
+            <span class="text-xs text-slate-300 font-medium">Semua E-Wallet & M-Banking</span>
+          </div>
+          <span class="text-[11px] font-bold text-emerald-400">0% Admin</span>
+        </div>
+
+        <button id="btn-submit" onclick="buatPesanan()" class="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-extrabold py-3.5 rounded-xl transition shadow-lg shadow-cyan-500/20 text-sm">
+          Lanjut ke Pembayaran QRIS
+        </button>
+      </div>
+
+      <!-- Tahap 2: QRIS Dinamis -->
+      <div id="step-invoice" class="hidden pt-4 text-center space-y-4">
+        <div class="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold px-3 py-1.5 rounded-full">
+          <i class="fa-regular fa-clock"></i>
+          <span>Selesaikan dalam <strong id="countdown">15:00</strong></span>
+        </div>
+
+        <div class="bg-white p-3 rounded-2xl inline-block shadow-lg">
+          <img id="qr-img" class="w-52 h-52 mx-auto" alt="QRIS Pembayaran" />
+          <p class="text-[10px] text-slate-500 font-bold mt-1 tracking-wider">SCAN QRIS OTOMATIS</p>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 text-left space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-400">No. Invoice</span>
+            <strong id="inv-id" class="text-white font-mono">-</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Produk</span>
+            <strong id="inv-prod" class="text-white text-right max-w-[180px] truncate">-</strong>
+          </div>
+          <div class="border-t border-slate-700 pt-2 flex items-center justify-between">
+            <span class="text-slate-300 font-semibold">Total Bayar (+Kode Unik)</span>
+            <div class="flex items-center gap-2">
+              <strong id="inv-total" class="text-cyan-400 text-base font-extrabold">Rp0</strong>
+              <button onclick="copyNominal()" class="bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded text-[10px] font-semibold">
+                Salin
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <a id="btn-download-qr" download="QRIS-Pembayaran.png" href="#" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-download"></i> Simpan QRIS
+          </a>
+          <button onclick="closeModal()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-2.5 rounded-xl text-xs">
+            Selesai / Tutup
+          </button>
+        </div>
+      </div>
+
     </div>
   </div>
 
   <script>
+    let allProducts = [];
+    let selectedProduct = null;
+    let currentTotalPay = 0;
+    let timerInterval = null;
+
     async function loadProducts() {
-      const res = await fetch('/api/order');
-      const items = await res.json();
-      const select = document.getElementById('product');
-      items.forEach(p => {
-        select.innerHTML += `<option value="${p.code}">${p.name} - Rp${p.price.toLocaleString('id-ID')}</option>`;
-      });
+      try {
+        const res = await fetch('/api/order');
+        allProducts = await res.json();
+        renderProducts(allProducts);
+      } catch (err) {
+        document.getElementById('product-grid').innerHTML = '<p class="col-span-full text-center text-xs text-rose-400 py-8">Gagal memuat katalog produk.</p>';
+      }
     }
 
-    async function buatPesanan() {
-      const code = document.getElementById('product').value;
-      const target_id = document.getElementById('target').value;
-      const whatsapp_buyer = document.getElementById('wa').value;
-      if (!target_id || !whatsapp_buyer) return alert('Lengkapi nomor tujuan dan WhatsApp!');
-
-      const res = await fetch('/api/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, target_id, whatsapp_buyer })
-      });
-      const data = await res.json();
-
-      document.getElementById('form-order').classList.add('hidden');
-      document.getElementById('invoice-box').classList.remove('hidden');
-      document.getElementById('qr-img').src = data.qrDataUrl;
-      document.getElementById('inv-id').innerText = data.invoiceId;
-      document.getElementById('inv-total').innerText = 'Rp' + data.totalPay.toLocaleString('id-ID');
-    }
-    loadProducts();
-  </script>
-</body>
-</html>
+    function getProductIcon(name) {
+      const lower = name.toLowerCase();
+      if (lower.includes('pulsa') || lower.includes('telkomsel') || lower.includes('xl') || lower.includes('indosat')) return 'fa-mobile-screen-button text-cyan-400';
+      if (lower.includes('data') || lower.includes('kuota') || lower.includes('internet')) return 'fa-wifi text-blue-400';
+      if (lower.includes('ml') || lower.includes('diamond') || lower.includes('ff') || lower.includes('game')) return 'fa-gamepad text-purple-400';
