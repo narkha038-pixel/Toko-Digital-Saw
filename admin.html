@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Penjual - Kelola Stok</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 0 15px; background: #f4f4f9; }
+    .card { background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    input, button { width: 100%; padding: 10px; margin: 5px 0; box-sizing: border-box; border-radius: 5px; border: 1px solid #ccc; }
+    button { background: #28a745; color: white; border: none; font-weight: bold; cursor: pointer; }
+    .item-row { border-bottom: 1px solid #eee; padding: 10px 0; }
+    .flex { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <h2>Dashboard Penjual</h2>
+
+  <div class="card">
+    <label><b>PIN Keamanan Penjual:</b></label>
+    <input type="password" id="adminPin" placeholder="Masukkan PIN Admin Anda">
+  </div>
+
+  <div class="card">
+    <h3>+ Tambah Jenis Produk Baru</h3>
+    <input type="text" id="newCode" placeholder="Kode Produk (misal: NF-1BLN)">
+    <input type="text" id="newName" placeholder="Nama Produk (misal: Netflix 1 Bulan)">
+    <div class="flex">
+      <input type="number" id="newPrice" placeholder="Harga (Rp)">
+      <input type="number" id="newStock" placeholder="Jumlah Stok">
+    </div>
+    <button onclick="tambahProduk()">Simpan Produk Baru</button>
+  </div>
+
+  <div class="card">
+    <h3>Daftar & Edit Stok Produk</h3>
+    <div id="productList">Memuat produk...</div>
+  </div>
+
+  <script>
+    async function loadProducts() {
+      const res = await fetch('/api/admin');
+      const products = await res.json();
+      const container = document.getElementById('productList');
+      container.innerHTML = '';
+
+      if (!Array.isArray(products)) {
+        container.innerHTML = '<p style="color:red">Gagal memuat data produk.</p>';
+        return;
+      }
+
+      products.forEach(p => {
+        container.innerHTML += `
+          <div class="item-row">
+            <b>[${p.code}]</b> <input type="text" id="name-${p.code}" value="${p.name}">
+            <div class="flex">
+              <div><small>Harga:</small><input type="number" id="price-${p.code}" value="${p.price}"></div>
+              <div><small>Stok:</small><input type="number" id="stock-${p.code}" value="${p.stock || 0}"></div>
+            </div>
+            <button style="background:#007bff" onclick="updateProduk('${p.code}')">Update Stok & Harga</button>
+          </div>
+        `;
+      });
+    }
+
+    async function tambahProduk() {
+      const pin = document.getElementById('adminPin').value;
+      const product = {
+        code: document.getElementById('newCode').value,
+        name: document.getElementById('newName').value,
+        price: document.getElementById('newPrice').value,
+        stock: document.getElementById('newStock').value
+      };
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin, action: 'add', product })
+      });
+      const data = await res.json();
+      alert(data.message || data.error);
+      loadProducts();
+    }
+
+    async function updateProduk(code) {
+      const pin = document.getElementById('adminPin').value;
+      const product = {
+        code: code,
+        name: document.getElementById(`name-${code}`).value,
+        price: document.getElementById(`price-${code}`).value,
+        stock: document.getElementById(`stock-${code}`).value
+      };
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin, action: 'update', product })
+      });
+      const data = await res.json();
+      alert(data.message || data.error);
+      loadProducts();
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
