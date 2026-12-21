@@ -4,190 +4,154 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Toko Digital Saw • Otomatis 24 Jam</title>
-  <script src="https://tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cloudflare.com">
   <style>
-    @import url('https://googleapis.com');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #090d16; color: #f1f5f9; min-height: 100vh; padding-bottom: 60px; }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+    
+    /* Header */
+    header { position: sticky; top: 0; z-index: 20; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid #1e293b; padding: 12px 0; }
+    .nav-wrap { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #06b6d4, #2563eb); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #090d16; font-size: 16px; }
+    .brand-title { font-weight: 700; font-size: 16px; color: #fff; }
+    .brand-sub { font-size: 11px; color: #34d399; display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+    .btn-wa { background: #1e293b; border: 1px solid #334155; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #34d399; }
+
+    /* Banner */
+    .banner { margin-top: 16px; background: linear-gradient(135deg, #0891b2, #1d4ed8); border-radius: 18px; padding: 20px; box-shadow: 0 10px 25px rgba(6, 182, 212, 0.15); }
+    .badge-promo { display: inline-block; background: rgba(255,255,255,0.2); font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px; text-transform: uppercase; }
+    .banner h2 { font-size: 18px; font-weight: 800; line-height: 1.3; margin-bottom: 6px; }
+    .banner p { font-size: 12px; color: #cffafe; }
+
+    /* Search */
+    .search-box { margin-top: 16px; }
+    .search-box input { width: 100%; background: #0f172a; border: 1px solid #1e293b; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 14px; outline: none; }
+    .search-box input:focus { border-color: #06b6d4; }
+
+    /* Catalog Header */
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 12px; }
+    .sec-head h3 { font-size: 15px; font-weight: 700; }
+    .sec-head span { font-size: 12px; color: #94a3b8; }
+
+    /* Product Grid Ala Xoftware */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: 0.2s; }
+    .card:hover { border-color: #06b6d4; background: #1e293b; transform: translateY(-2px); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .card-icon { width: 38px; height: 38px; border-radius: 10px; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .stock-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
+    .card-title { font-size: 13px; font-weight: 700; color: #f8fafc; line-height: 1.4; margin-bottom: 12px; }
+    .card-foot { border-top: 1px solid #1e293b; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .price-lbl { font-size: 10px; color: #94a3b8; display: block; }
+    .price-val { font-size: 14px; font-weight: 800; color: #22d3ee; }
+    .btn-cart { width: 28px; height: 28px; border-radius: 8px; background: rgba(6, 182, 212, 0.15); color: #22d3ee; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.8); display: flex; align-items: flex-end; justify-content: center; }
+    @media (min-width: 600px) { .modal { align-items: center; padding: 16px; } }
+    .hidden { display: none !important; }
+    .modal-box { background: #0f172a; border: 1px solid #1e293b; width: 100%; max-width: 440px; border-radius: 22px 22px 0 0; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    @media (min-width: 600px) { .modal-box { border-radius: 20px; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #1e293b; margin-bottom: 16px; }
+    .btn-close { width: 30px; height: 30px; border-radius: 50%; background: #1e293b; border: none; color: #94a3b8; font-size: 16px; cursor: pointer; }
+    
+    .summary-box { background: #1e293b; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    .form-group input { width: 100%; padding: 12px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; color: #fff; font-size: 14px; outline: none; }
+    .form-group input:focus { border-color: #06b6d4; }
+    .qris-tag { background: #1e293b; padding: 10px 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 16px; }
+    .btn-primary { width: 100%; background: linear-gradient(90deg, #06b6d4, #2563eb); border: none; color: #fff; font-weight: 800; padding: 14px; border-radius: 12px; font-size: 14px; cursor: pointer; }
+    .btn-primary:disabled { opacity: 0.6; }
+
+    /* Invoice */
+    .inv-center { text-align: center; }
+    .timer-pill { display: inline-block; background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; margin-bottom: 14px; }
+    .qr-wrap { background: #fff; padding: 12px; border-radius: 16px; display: inline-block; margin-bottom: 14px; }
+    .qr-wrap img { width: 200px; height: 200px; display: block; }
+    .qr-wrap span { display: block; color: #475569; font-size: 10px; font-weight: 800; margin-top: 6px; }
+    .inv-detail { background: #1e293b; border-radius: 12px; padding: 14px; text-align: left; font-size: 12px; margin-bottom: 14px; }
+    .inv-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .inv-total-row { border-top: 1px solid #334155; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .btn-copy { background: #334155; border: none; color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; margin-left: 6px; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-sec { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 11px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen pb-20">
+<body>
 
-  <!-- Header Toko -->
-  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-lg shadow-cyan-500/20">
-          TS
-        </div>
+  <header>
+    <div class="container nav-wrap">
+      <div class="brand">
+        <div class="logo">TS</div>
         <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="font-bold text-base sm:text-lg text-white leading-tight">Toko Digital Saw</h1>
-            <i class="fa-solid fa-circle-check text-cyan-400 text-xs"></i>
-          </div>
-          <p class="text-[11px] text-emerald-400 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online 24 Jam • Otomatis
-          </p>
+          <div class="brand-title">Toko Digital Saw ✓</div>
+          <div class="brand-sub"><span class="dot"></span> Online 24 Jam • Otomatis</div>
         </div>
       </div>
-
-      <a href="https://wa.me" target="_blank" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
-        <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i>
-        <span>Bantuan</span>
-      </a>
+      <a href="https://wa.me" target="_blank" class="btn-wa">💬 Bantuan</a>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
-
-    <!-- Banner Promo -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-700 p-5 shadow-xl">
-      <div class="relative z-10 max-w-md">
-        <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2">
-          ⚡ Pengiriman Instan Detik Ini
-        </span>
-        <h2 class="text-lg sm:text-xl font-extrabold text-white leading-snug">
-          Top Up, Pulsa & Produk Digital Otomatis 24 Jam
-        </h2>
-        <p class="text-xs text-cyan-100 mt-1">
-          Bayar pakai QRIS semua e-wallet & m-banking tanpa biaya admin.
-        </p>
-      </div>
-      <i class="fa-solid fa-bolt text-white/10 text-8xl absolute -right-3 -bottom-4 rotate-12"></i>
+  <main class="container">
+    <div class="banner">
+      <span class="badge-promo">⚡ Pengiriman Instan Detik Ini</span>
+      <h2>Top Up, Pulsa & Produk Digital Otomatis 24 Jam</h2>
+      <p>Bayar pakai QRIS semua e-wallet & m-banking tanpa biaya admin.</p>
     </div>
 
-    <!-- Bilah Pencarian -->
-    <div class="relative">
-      <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
-      <input 
-        id="search-input" 
-        type="text" 
-        oninput="filterProducts()" 
-        placeholder="Cari produk (misal: Pulsa, Dana, ML, Netflix)..." 
-        class="w-full bg-slate-900 border border-slate-800 focus:border-cyan-500 focus:outline-none rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 transition"
-      >
+    <div class="search-box">
+      <input id="search-input" type="text" oninput="filterProducts()" placeholder="🔍 Cari produk (misal: Pulsa, Dana, ML, Netflix)...">
     </div>
 
-    <!-- Judul Katalog -->
-    <div class="flex items-center justify-between">
-      <h3 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
-        <i class="fa-solid fa-fire text-amber-400"></i> Katalog Produk
-      </h3>
-      <span id="product-count" class="text-xs text-slate-400">Memuat produk...</span>
+    <div class="sec-head">
+      <h3>🔥 Katalog Produk</h3>
+      <span id="product-count">Memuat produk...</span>
     </div>
 
-    <!-- Grid Kartu Produk -->
-    <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-
+    <div id="product-grid" class="grid"></div>
   </main>
 
-  <!-- Modal Checkout & Pembayaran QRIS -->
-  <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-      
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-        <h4 id="modal-title" class="font-bold text-base text-white">Detail Pemesanan</h4>
-        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+  <div id="checkout-modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4 id="modal-title" style="font-size:16px;font-weight:700;">Form Pemesanan</h4>
+        <button onclick="closeModal()" class="btn-close">✕</button>
       </div>
 
-      <!-- Tahap 1: Form Input -->
-      <div id="step-form" class="space-y-4 pt-4">
-        <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3.5 flex items-center justify-between">
+      <div id="step-form">
+        <div class="summary-box">
           <div>
-            <span class="text-[11px] text-cyan-400 font-semibold uppercase">Produk Dipilih</span>
-            <p id="selected-name" class="font-bold text-sm text-white mt-0.5">-</p>
+            <span style="font-size:10px;color:#22d3ee;font-weight:700;">PRODUK DIPILIH</span>
+            <p id="selected-name" style="font-size:13px;font-weight:700;margin-top:2px;">-</p>
           </div>
-          <p id="selected-price" class="font-extrabold text-base text-cyan-400">Rp0</p>
+          <p id="selected-price" style="font-size:15px;font-weight:800;color:#22d3ee;">Rp0</p>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">1. Nomor Tujuan / ID Game / Email</label>
-          <input id="target" type="text" placeholder="Contoh: 08123456789" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 focus:border-cyan-500 focus:outline-none text-sm text-white">
+        <div class="form-group">
+          <label>1. Nomor Tujuan / ID Game / Email</label>
+          <input id="target" type="text" placeholder="Contoh: 08123456789">
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">2. Nomor WhatsApp Aktif (Untuk Bukti)</label>
-          <input id="wa" type="text" placeholder="Contoh: 08123456789" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 focus:border-cyan-500 focus:outline-none text-sm text-white">
+        <div class="form-group">
+          <label>2. Nomor WhatsApp Aktif (Untuk Bukti)</label>
+          <input id="wa" type="text" placeholder="Contoh: 08123456789">
         </div>
 
-        <div class="bg-slate-800/50 rounded-xl p-3 flex items-center justify-between border border-slate-800">
-          <div class="flex items-center gap-2.5">
-            <div class="bg-white text-slate-900 font-black text-[10px] px-2 py-1 rounded">QRIS</div>
-            <span class="text-xs text-slate-300 font-medium">Semua E-Wallet & M-Banking</span>
-          </div>
-          <span class="text-[11px] font-bold text-emerald-400">0% Admin</span>
+        <div class="qris-tag">
+          <span><strong>QRIS</strong> • Semua E-Wallet & Bank</span>
+          <span style="color:#34d399;font-weight:700;">0% Admin</span>
         </div>
 
-        <button id="btn-submit" onclick="buatPesanan()" class="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-extrabold py-3.5 rounded-xl transition shadow-lg shadow-cyan-500/20 text-sm">
-          Lanjut ke Pembayaran QRIS
-        </button>
+        <button id="btn-submit" onclick="buatPesanan()" class="btn-primary">Lanjut ke Pembayaran QRIS</button>
       </div>
 
-      <!-- Tahap 2: QRIS Dinamis -->
-      <div id="step-invoice" class="hidden pt-4 text-center space-y-4">
-        <div class="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold px-3 py-1.5 rounded-full">
-          <i class="fa-regular fa-clock"></i>
-          <span>Selesaikan dalam <strong id="countdown">15:00</strong></span>
-        </div>
-
-        <div class="bg-white p-3 rounded-2xl inline-block shadow-lg">
-          <img id="qr-img" class="w-52 h-52 mx-auto" alt="QRIS Pembayaran" />
-          <p class="text-[10px] text-slate-500 font-bold mt-1 tracking-wider">SCAN QRIS OTOMATIS</p>
-        </div>
-
-        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 text-left space-y-2 text-xs">
-          <div class="flex justify-between">
-            <span class="text-slate-400">No. Invoice</span>
-            <strong id="inv-id" class="text-white font-mono">-</strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Produk</span>
-            <strong id="inv-prod" class="text-white text-right max-w-[180px] truncate">-</strong>
-          </div>
-          <div class="border-t border-slate-700 pt-2 flex items-center justify-between">
-            <span class="text-slate-300 font-semibold">Total Bayar (+Kode Unik)</span>
-            <div class="flex items-center gap-2">
-              <strong id="inv-total" class="text-cyan-400 text-base font-extrabold">Rp0</strong>
-              <button onclick="copyNominal()" class="bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded text-[10px] font-semibold">
-                Salin
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <a id="btn-download-qr" download="QRIS-Pembayaran.png" href="#" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-download"></i> Simpan QRIS
-          </a>
-          <button onclick="closeModal()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-2.5 rounded-xl text-xs">
-            Selesai / Tutup
-          </button>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <script>
-    let allProducts = [];
-    let selectedProduct = null;
-    let currentTotalPay = 0;
-    let timerInterval = null;
-
-    async function loadProducts() {
-      try {
-        const res = await fetch('/api/order');
-        allProducts = await res.json();
-        renderProducts(allProducts);
-      } catch (err) {
-        document.getElementById('product-grid').innerHTML = '<p class="col-span-full text-center text-xs text-rose-400 py-8">Gagal memuat katalog produk.</p>';
-      }
-    }
-
-    function getProductIcon(name) {
-      const lower = name.toLowerCase();
-      if (lower.includes('pulsa') || lower.includes('telkomsel') || lower.includes('xl') || lower.includes('indosat')) return 'fa-mobile-screen-button text-cyan-400';
-      if (lower.includes('data') || lower.includes('kuota') || lower.includes('internet')) return 'fa-wifi text-blue-400';
-      if (lower.includes('ml') || lower.includes('diamond') || lower.includes('ff') || lower.includes('game')) return 'fa-gamepad text-purple-400';
+      <div id="step-invoice" class="hidden inv-center">
+        <div class="timer-pill">⏳ Selesaikan dalam <strong id="countdown">15:00</strong></div>
+        <br>
+        <div class="qr-wrap">
+          <img id="qr-img" alt="QRIS">
